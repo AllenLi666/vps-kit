@@ -15,6 +15,8 @@
 
 ---
 
+> 第一次搭？从零开始的完整步骤（注册、购买、安装、装客户端）见 **[docs/new-server-guide.md](docs/new-server-guide.md)**。
+
 ## 1. 准备一台 VPS
 
 | 选择 | 价格（每月） | 说明 |
@@ -100,6 +102,7 @@ vps-kit uninstall --purge      # 停用并删除所有配置
 
 ```
 vps-kit.sh                 # 服务器脚本（install / add-client / remove-client / list / status / uninstall）
+docs/new-server-guide.md   # 从零开始：买服务器 → 安装 → 装客户端
 docs/client-guide.md       # 客户端使用说明（给最终使用者）
 docs/troubleshooting.md    # 故障排查
 ```
