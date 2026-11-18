@@ -1,0 +1,7 @@
+# 永远不要提交任何密钥/客户端配置
+*.key
+*.conf
+*.pem
+*.crt
+*-sub.yaml
+.DS_Store
