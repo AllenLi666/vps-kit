@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>VPS 搭建流程</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root { --ink:#1d2330; --muted:#5b6474; --line:#dfe3ea; --accent:#2457c5; --soft:#f3f6fb; --warn:#b4530a; --warnbg:#fff6ec; }
+  body { font-family: "Noto Sans CJK SC","Noto Sans CJK TC","Noto Sans SC",sans-serif; color:var(--ink); font-size:10.5pt; line-height:1.6; margin:0; }
+  h1 { font-size:21pt; margin:0 0 2mm; letter-spacing:.5px; }
+  .sub { color:var(--muted); margin:0 0 6mm; font-size:10pt; }
+  h2 { font-size:13.5pt; margin:7mm 0 2.5mm; padding-bottom:1.5mm; border-bottom:1.5px solid var(--line); break-after:avoid; }
+  h2 .n { display:inline-block; background:var(--accent); color:#fff; border-radius:4px; font-size:10pt; padding:0 2.2mm; margin-right:2mm; vertical-align:2px; }
+  h2 .t { color:var(--muted); font-weight:normal; font-size:10pt; margin-left:1.5mm; }
+  ol, ul { margin:1.5mm 0 1.5mm 0; padding-left:6mm; }
+  li { margin:1mm 0; }
+  table { border-collapse:collapse; width:100%; margin:2mm 0 3mm; font-size:9.8pt; break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:1.6mm 2.4mm; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:600; }
+  code { font-family:"DejaVu Sans Mono",monospace; font-size:8.8pt; background:var(--soft); padding:.2mm 1mm; border-radius:3px; }
+  pre { font-family:"DejaVu Sans Mono",monospace; font-size:8.6pt; background:#1f2430; color:#e8ecf3; padding:2.6mm 3.2mm; border-radius:5px; white-space:pre-wrap; word-break:break-all; margin:1.5mm 0 2.5mm; break-inside:avoid; }
+  .note { background:var(--warnbg); border-left:3px solid var(--warn); padding:2mm 3mm; margin:2mm 0 3mm; border-radius:0 4px 4px 0; break-inside:avoid; }
+  .tip { background:var(--soft); border-left:3px solid var(--accent); padding:2mm 3mm; margin:2mm 0 3mm; border-radius:0 4px 4px 0; break-inside:avoid; }
+  .ok { color:#1a7f37; font-weight:600; }
+  section { break-inside:auto; }
+  .foot { margin-top:8mm; color:var(--muted); font-size:8.8pt; border-top:1px solid var(--line); padding-top:2mm; }
+</style></head>
+<body>
+
+<h1>VPS 代理搭建流程</h1>
+<p class="sub">Hysteria2（主力）+ AmneziaWG（备用）· 使用 vps-kit 一键部署 · 仓库：github.com/AllenLi666/vps-kit（私有）</p>
+
+<section>
+<h2><span class="n">一</span>买服务器<span class="t">约 5 分钟</span></h2>
+<ol>
+  <li>登录 DigitalOcean，点右上角 <b>Create → Droplets</b>。</li>
+  <li>按下表选择：
+    <table>
+      <tr><th style="width:30%">选项</th><th>选择</th></tr>
+      <tr><td>Region</td><td>San Francisco（SFO3）</td></tr>
+      <tr><td>Image</td><td>Ubuntu 24.04 (LTS) x64</td></tr>
+      <tr><td>Size</td><td>Basic → Premium Intel → <b>$8/mo</b>（如果 Regular $6 能选，就选 $6）</td></tr>
+      <tr><td>Authentication</td><td>Password，设一个强密码并自己保存好</td></tr>
+      <tr><td>Networking</td><td>只勾 IPv4，IPv6 不勾</td></tr>
+      <tr><td>存储、备份、开机脚本、数据库</td><td><b>都不勾</b>（勾了会额外收费，也用不上）</td></tr>
+      <tr><td>名字</td><td>起一个好认的名字，比如 <code>friends-vps</code></td></tr>
+    </table>
+  </li>
+  <li>确认右侧总价，点 <b>Create Droplet</b>，等约 1 分钟。</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">二</span>安装 vps-kit<span class="t">约 5 分钟</span></h2>
+<ol>
+  <li>打开新服务器的 <b>Console</b>（网页终端）。</li>
+  <li><b>把 GitHub 仓库临时改为 Public</b>：仓库 Settings → 页面最底部 Danger Zone → Change visibility。</li>
+  <li>在 Console 里粘贴下面这行，下载脚本：
+<pre>curl -fsSL https://raw.githubusercontent.com/AllenLi666/vps-kit/main/vps-kit.sh -o /usr/local/bin/vps-kit &amp;&amp; chmod +x /usr/local/bin/vps-kit &amp;&amp; sha256sum /usr/local/bin/vps-kit | cut -c1-16</pre>
+    输出 <code>98b1abb1db1f6a1c</code> 就说明下载完整。</li>
+  <li><b>把仓库改回 Private。</b></li>
+  <li>运行安装：
+<pre>vps-kit install</pre>
+    等 3 到 5 分钟。看到 <span class="ok">Hysteria2：active</span>、<span class="ok">AmneziaWG：active</span> 和「安装完成」就装好了。如果提示需要重启，运行 <code>reboot</code>。</li>
+</ol>
+<div class="note">不要在 Console 里直接粘贴整个脚本，内容太长会把终端卡住。用上面的 curl 方式下载。</div>
+</section>
+
+<section>
+<h2><span class="n">三</span>添加设备<span class="t">每台约 1 分钟</span></h2>
+<ol>
+  <li>先把 Console 窗口拉宽，再运行（名字建议写成「人名-设备」）：
+<pre>vps-kit add-client zhangsan-phone</pre></li>
+  <li>屏幕上会显示 3 个二维码，<b>15 分钟内要导入完</b>：
+    <table>
+      <tr><th style="width:10%">编号</th><th style="width:44%">给哪些 App 用</th><th>内容</th></tr>
+      <tr><td><b>A</b></td><td>FlClash（电脑 / 安卓）、Clash Mi（iPhone）</td><td>订阅链接，包含 hy2 和 awg 两个节点，带分流规则和 DNS 防泄露</td></tr>
+      <tr><td><b>B</b></td><td>Shadowrocket、Hiddify</td><td>Hysteria2 节点</td></tr>
+      <tr><td><b>C</b></td><td>AmneziaWG App</td><td>备用配置</td></tr>
+    </table></li>
+  <li>导入完成后，回到 Console 按回车清屏。</li>
+</ol>
+<div class="tip">15 分钟只是下载链接的有效期。配置导入后会一直能用，除非你吊销这台设备。链接过期了还没导入的话，先运行 <code>vps-kit remove-client 名字</code>，再重新运行 <code>add-client</code>。</div>
+</section>
+
+<section>
+<h2><span class="n">四</span>客户端导入与测试</h2>
+<ul>
+  <li><b>电脑（FlClash）：</b>复制二维码 A 上方的订阅链接，在 FlClash 里点「配置 → 添加配置 → 链接」粘贴。选中这个配置，出站模式选「规则」，打开「虚拟网卡」，然后启动。
+    <br>FlClash 下载：github.com/chen08209/FlClash/releases（Intel Mac 选 <code>macos-amd64</code> 的安装包，M 系列芯片选 <code>macos-arm64</code>）</li>
+  <li><b>手机：</b>用 Clash Mi 扫二维码 A，或者用 Shadowrocket 扫二维码 B。</li>
+  <li><b>验证：</b>打开 <code>ifconfig.me</code>，应该显示新服务器的 IP；再用 <code>fast.com</code> 测一下速度。</li>
+  <li><b>测试备用协议：</b>在 FlClash「代理」页里，把 <code>PROXY</code> 组从 <code>hy2</code> 切到 <code>awg</code>，确认也能上网。</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">五</span>日常管理</h2>
+<table>
+  <tr><th style="width:42%">命令</th><th>作用</th></tr>
+  <tr><td><code>vps-kit status</code></td><td>查看服务状态、各设备最近握手时间、连接来源</td></tr>
+  <tr><td><code>vps-kit list</code></td><td>查看所有设备</td></tr>
+  <tr><td><code>vps-kit remove-client 名字</code></td><td>吊销某台设备（手机丢了，或者不再给某人用）</td></tr>
+  <tr><td>先 <code>remove-client</code>，再 <code>add-client</code></td><td>链接过期了还没导入，用这个办法重新生成</td></tr>
+  <tr><td><code>vps-kit uninstall [--purge]</code></td><td>停用所有服务（加 <code>--purge</code> 会同时删掉所有配置）</td></tr>
+</table>
+</section>
+
+<section>
+<h2><span class="n">六</span>交代给使用者的注意事项</h2>
+<ul>
+  <li><b>同一时间只开一个代理软件。</b>不用的那个要从菜单栏点「退出」，只点「断开」不够。两个同时开是最常见的问题，会导致网速变慢、流量绕道，甚至断网。</li>
+  <li>二维码和订阅链接里有专属密钥，<b>不要截图外传</b>。</li>
+  <li>晚上 8 点到 12 点是跨境线路高峰期，网速会慢一些。如果慢得明显，先确认选的是 <code>hy2</code> 节点。</li>
+  <li>Disney+、Prime Video 这类平台会屏蔽机房 IP，看不了是正常的，和配置无关。</li>
+  <li>遇到问题，先在服务器上运行 <code>vps-kit status</code>，再对照仓库里的 <code>docs/troubleshooting.md</code> 排查。</li>
+</ul>
+<div class="note">只给自己和熟人使用。收费，或者提供给不认识的人使用，属于未经许可经营网络接入服务，有法律风险。</div>
+</section>
+
+<section>
+<h2><span class="n">七</span>费用</h2>
+<ul>
+  <li>每台服务器每月封顶 $6 或 $8，按实际使用时长计费。每月 1 号出上个月的账单，从绑定的卡或 PayPal 自动扣款。</li>
+  <li>每台服务器每月含 1000 GB 流量，超出部分约 $0.01/GB。</li>
+  <li><b>关机也照样收费</b>，不想用了要在后台 Destroy 才会停止计费。</li>
+  <li>建议在 Billing → Spend alerts 里设一个花费提醒。</li>
+</ul>
+</section>
+
+<p class="foot">本文档对应 vps-kit 当前版本（脚本校验值 98b1abb1db1f6a1c）。</p>
+</body></html>
