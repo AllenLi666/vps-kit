@@ -141,7 +141,7 @@ EOF
     JC=$(( RANDOM % 5 + 3 )); JMIN=$(( RANDOM % 20 + 40 )); JMAX=$(( JMIN + RANDOM % 30 + 20 ))
     S1=$(( RANDOM % 60 + 15 )); S2=$(( RANDOM % 60 + 15 ))
     while [ $(( S1 + 56 )) -eq "$S2" ]; do S2=$(( RANDOM % 60 + 15 )); done
-    read -r H1 H2 H3 H4 < <(shuf -i 5-2147483647 -n 4 | tr '\n' ' ')
+    read -r H1 H2 H3 H4 < <(shuf -i 5-2147483647 -n 4 | paste -sd" ")
     mkdir -p "$AWG_DIR"; chmod 700 "$AWG_DIR"
     ( umask 077; awg genkey > $AWG_DIR/server.key )
     AWG_SERVER_PUB=$(awg pubkey < $AWG_DIR/server.key)
